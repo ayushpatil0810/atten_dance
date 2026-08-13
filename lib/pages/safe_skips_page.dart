@@ -130,15 +130,15 @@ class _SubjectSkipsCard extends StatelessWidget {
               ),
               if (!analytics.isSafe)
                 _Chip(
-                    label: '⚠ At Risk',
+                    label: 'At Risk',
                     color: AppTheme.dangerColor)
               else if (analytics.isOnThinIce)
                 _Chip(
-                    label: '🧊 Thin Ice',
+                    label: 'Thin Ice',
                     color: AppTheme.thinIceColor)
               else
                 _Chip(
-                    label: '✓ Safe',
+                    label: 'Safe',
                     color: AppTheme.safeColor),
             ],
           ),
@@ -217,7 +217,7 @@ class _SkipRow extends StatelessWidget {
                 fontSize: 11,
                 fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
-        Text('$skips ${thinIce ? "⚠" : ""}',
+        Text('$skips',
             style: TextStyle(
                 color: color, fontSize: 22, fontWeight: FontWeight.bold)),
       ],

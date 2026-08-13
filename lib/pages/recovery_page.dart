@@ -312,7 +312,7 @@ class _RecoveryOptions extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '→ ${combo.projectedPct.toStringAsFixed(1)}%',
+                      '-> ${combo.projectedPct.toStringAsFixed(1)}%',
                       style: const TextStyle(
                           color: AppTheme.safeColor,
                           fontWeight: FontWeight.bold,

@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../providers/semester_provider.dart';
 import '../ui/theme.dart';
 import '../widgets/glass_card.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class AnalyticsPage extends StatelessWidget {
   const AnalyticsPage({super.key});
@@ -66,8 +68,105 @@ class AnalyticsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              
+              if (subjects.isNotEmpty) ...[
+                Text('Subject Performance', style: theme.textTheme.titleLarge),
+                const SizedBox(height: 16),
+                GlassCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                  child: SizedBox(
+                    height: 200,
+                    child: BarChart(
+                      BarChartData(
+                        alignment: BarChartAlignment.spaceAround,
+                        maxY: 100,
+                        barTouchData: BarTouchData(enabled: false),
+                        titlesData: FlTitlesData(
+                          show: true,
+                          bottomTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              getTitlesWidget: (value, meta) {
+                                if (value.toInt() >= 0 && value.toInt() < subjects.length) {
+                                  final name = subjects[value.toInt()].name;
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 8.0),
+                                    child: Text(
+                                      name.length > 3 ? name.substring(0, 3).toUpperCase() : name.toUpperCase(),
+                                      style: const TextStyle(
+                                        color: AppTheme.textSecondary,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  );
+                                }
+                                return const SizedBox.shrink();
+                              },
+                            ),
+                          ),
+                          leftTitles: AxisTitles(
+                            sideTitles: SideTitles(
+                              showTitles: true,
+                              reservedSize: 30,
+                              getTitlesWidget: (value, meta) {
+                                if (value % 25 == 0) {
+                                  return Text(
+                                    '${value.toInt()}',
+                                    style: const TextStyle(
+                                      color: AppTheme.textSecondary,
+                                      fontSize: 10,
+                                    ),
+                                  );
+                                }
+                                return const SizedBox.shrink();
+                              },
+                            ),
+                          ),
+                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        ),
+                        gridData: FlGridData(
+                          show: true,
+                          drawVerticalLine: false,
+                          horizontalInterval: 25,
+                          getDrawingHorizontalLine: (value) => FlLine(
+                            color: AppTheme.cardBorder.withValues(alpha: 0.5),
+                            strokeWidth: 1,
+                            dashArray: [5, 5],
+                          ),
+                        ),
+                        borderData: FlBorderData(show: false),
+                        barGroups: subjects.asMap().entries.map((e) {
+                          final i = e.key;
+                          final sub = e.value;
+                          final a = provider.getSubjectAnalytics(sub.id);
+                          final color = a.isSafe ? AppTheme.safeColor : AppTheme.dangerColor;
+                          return BarChartGroupData(
+                            x: i,
+                            barRods: [
+                              BarChartRodData(
+                                toY: a.overallPercentage,
+                                color: color,
+                                width: 16,
+                                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                                backDrawRodData: BackgroundBarChartRodData(
+                                  show: true,
+                                  toY: 100,
+                                  color: AppTheme.cardBorder.withValues(alpha: 0.3),
+                                ),
+                              ),
+                            ],
+                          );
+                        }).toList(),
+                      ),
+                    ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
 
-              Text('Subject Breakdown', style: theme.textTheme.titleLarge),
+              Text('Detailed Breakdown', style: theme.textTheme.titleLarge),
               const SizedBox(height: 12),
 
               // ── Per-subject analytics ──

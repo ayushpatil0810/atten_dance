@@ -1,6 +1,4 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../ui/theme.dart';
 
 class GlassCard extends StatelessWidget {
   final Widget child;
@@ -16,27 +14,33 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = color ??
-        (isDark ? AppTheme.cardColor.withValues(alpha: 0.85) : AppTheme.lightCard.withValues(alpha: 0.85));
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.12)
-        : Colors.black.withValues(alpha: 0.08);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: padding ?? const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: borderColor, width: 0.5),
-          ),
-          child: child,
+    final theme = Theme.of(context);
+    
+    // We keep the name "GlassCard" for compatibility, but the design is now a
+    // clean, minimalist, solid card with soft, large rounded corners.
+    return Container(
+      padding: padding ?? const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: color ?? theme.cardTheme.color,
+        borderRadius: theme.cardTheme.shape is RoundedRectangleBorder
+            ? (theme.cardTheme.shape as RoundedRectangleBorder).borderRadius
+            : BorderRadius.circular(24),
+        border: Border.all(
+          color: theme.brightness == Brightness.light 
+              ? const Color(0xFFE9ECEF) 
+              : const Color(0xFF2C2C2C),
+          width: 1,
         ),
+        // Extremely subtle shadow just for slight elevation, not a glowing effect
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
+      child: child,
     );
   }
 }

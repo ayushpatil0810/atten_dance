@@ -34,10 +34,6 @@ class HomeNavigationState extends State<HomeNavigation> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final navBg = isDark ? AppTheme.background : AppTheme.lightBackground;
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.08);
 
     final pages = [
       const DashboardPage(),
@@ -48,44 +44,94 @@ class HomeNavigationState extends State<HomeNavigation> {
     ];
 
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
+      extendBody: true,
+      body: Stack(
+        children: [
+          IndexedStack(
+            index: _currentIndex,
+            children: pages,
+          ),
+          Positioned(
+            left: 24,
+            right: 24,
+            bottom: 24,
+            child: Container(
+              height: 64,
+              decoration: BoxDecoration(
+                color: isDark ? AppTheme.darkCardColor : AppTheme.lightPrimaryAccent,
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _NavItem(
+                    icon: Icons.home_rounded,
+                    isSelected: _currentIndex == 0,
+                    onTap: () => navigateTo(0),
+                  ),
+                  _NavItem(
+                    icon: Icons.edit_calendar_rounded,
+                    isSelected: _currentIndex == 1,
+                    onTap: () => navigateTo(1),
+                  ),
+                  _NavItem(
+                    icon: Icons.calendar_month_rounded,
+                    isSelected: _currentIndex == 2,
+                    onTap: () => navigateTo(2),
+                  ),
+                  _NavItem(
+                    icon: Icons.insights_rounded,
+                    isSelected: _currentIndex == 3,
+                    onTap: () => navigateTo(3),
+                  ),
+                  _NavItem(
+                    icon: Icons.more_horiz_rounded,
+                    isSelected: _currentIndex == 4,
+                    onTap: () => navigateTo(4),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
-      bottomNavigationBar: Container(
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: navBg,
-          border: Border(top: BorderSide(color: borderColor, width: 0.5)),
+          color: isSelected ? Colors.white.withValues(alpha: 0.15) : Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
         ),
-        child: BottomNavigationBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          currentIndex: _currentIndex,
-          selectedItemColor: AppTheme.primaryAccent,
-          unselectedItemColor: isDark ? AppTheme.textSecondary : AppTheme.lightTextSecond,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          type: BottomNavigationBarType.fixed,
-          selectedFontSize: 11,
-          unselectedFontSize: 11,
-          onTap: (i) {
-            if (_currentIndex != i) {
-              HapticFeedback.selectionClick();
-              setState(() => _currentIndex = i);
-            }
-          },
-          items: const [
-            BottomNavigationBarItem(
-                icon: Icon(Icons.home_rounded), label: 'Home'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.edit_calendar_rounded), label: 'Log'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.calendar_month_rounded), label: 'Calendar'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.insights_rounded), label: 'Insights'),
-            BottomNavigationBarItem(
-                icon: Icon(Icons.more_horiz_rounded), label: 'More'),
-          ],
+        child: Icon(
+          icon,
+          color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.5),
+          size: 24,
         ),
       ),
     );

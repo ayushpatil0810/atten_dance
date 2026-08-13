@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/semester_provider.dart';
 import '../ui/theme.dart';
 import '../widgets/animated_scale_button.dart';
+import '../widgets/glass_card.dart';
 import 'history_page.dart';
 import 'semester_management_page.dart';
 import 'settings_page.dart';
@@ -21,28 +22,28 @@ class MorePage extends StatelessWidget {
         icon: Icons.history_rounded,
         color: AppTheme.primaryAccent,
         title: 'History',
-        subtitle: 'View and manage past attendance',
+        subtitle: 'Past attendance',
         page: const HistoryPage(),
       ),
       _MoreItem(
         icon: Icons.school_rounded,
         color: AppTheme.warningColor,
         title: 'Semesters',
-        subtitle: 'Switch, edit or create semesters',
+        subtitle: 'Switch or edit',
         page: const SemesterManagementPage(),
       ),
       _MoreItem(
         icon: Icons.settings_rounded,
         color: AppTheme.textSecondary,
         title: 'Settings',
-        subtitle: 'Theme, appearance',
+        subtitle: 'Theme & appearance',
         page: const SettingsPage(),
       ),
       _MoreItem(
         icon: Icons.ios_share_rounded,
         color: AppTheme.safeColor,
-        title: 'Export Data',
-        subtitle: 'Backup your attendance as JSON',
+        title: 'Export',
+        subtitle: 'Backup to JSON',
         page: const ExportPage(),
       ),
     ];
@@ -66,7 +67,14 @@ class MorePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 28),
-                ...items.map((item) => _MoreTile(item: item)),
+                GridView.count(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: items.map((item) => _MoreTile(item: item)).toList(),
+                ),
               ],
             ),
           ),
@@ -97,51 +105,32 @@ class _MoreTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final cardBg = isDark ? AppTheme.cardColor : AppTheme.lightCard;
-    final border = isDark ? AppTheme.cardBorder : AppTheme.lightCardBorder;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: AnimatedScaleButton(
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          Navigator.push(
-              context, MaterialPageRoute(builder: (_) => item.page));
-        },
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            color: cardBg,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: border),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: item.color.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(item.icon, color: item.color),
+    return AnimatedScaleButton(
+      onPressed: () {
+        HapticFeedback.lightImpact();
+        Navigator.push(
+            context, MaterialPageRoute(builder: (_) => item.page));
+      },
+      child: GlassCard(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: item.color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(14),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(item.title, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 2),
-                    Text(item.subtitle, style: theme.textTheme.bodyMedium),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right,
-                  color: AppTheme.textSecondary, size: 20),
-            ],
-          ),
+              child: Icon(item.icon, color: item.color),
+            ),
+            const Spacer(),
+            Text(item.title, style: theme.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 4),
+            Text(item.subtitle, style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12), maxLines: 2, overflow: TextOverflow.ellipsis),
+          ],
         ),
       ),
     );

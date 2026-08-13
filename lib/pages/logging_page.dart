@@ -260,7 +260,7 @@ class _BulkActionBar extends StatelessWidget {
       children: [
         Expanded(
           child: _BulkBtn(
-            label: '✓ All Lectures',
+            label: 'All Lectures',
             color: AppTheme.safeColor,
             onTap: () async {
               HapticFeedback.mediumImpact();
@@ -273,7 +273,7 @@ class _BulkActionBar extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: _BulkBtn(
-            label: '✗ All Lectures',
+            label: 'All Lectures',
             color: AppTheme.dangerColor,
             onTap: () async {
               HapticFeedback.mediumImpact();

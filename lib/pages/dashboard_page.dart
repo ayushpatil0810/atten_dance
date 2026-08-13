@@ -12,6 +12,8 @@ import 'home_navigation.dart';
 import 'safe_skips_page.dart';
 import 'recovery_page.dart';
 import 'predictor_page.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
@@ -113,8 +115,11 @@ class DashboardPage extends StatelessWidget {
 
                         // ── Overall Attendance Card ──
                         _OverallCard(
-                            overall: overall,
-                            threshold: semester.attendanceThreshold),
+                                overall: overall,
+                                threshold: semester.attendanceThreshold)
+                            .animate()
+                            .fadeIn(duration: 600.ms, curve: Curves.easeOutQuad)
+                            .slideY(begin: 0.1, end: 0),
                         const SizedBox(height: 16),
 
                         // ── Stats row ──
@@ -146,7 +151,7 @@ class DashboardPage extends StatelessWidget {
                               ),
                             ),
                           ],
-                        ),
+                        ).animate().fadeIn(delay: 200.ms).slideY(begin: 0.1),
                         const SizedBox(height: 16),
 
                         // ── Quick Log Today Action Card ──
@@ -282,7 +287,7 @@ class DashboardPage extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: 12),
                             child: _SubjectCard(subject: sub, analytics: a,
                                 threshold: semester.attendanceThreshold),
-                          );
+                          ).animate(delay: (100 * i).ms).fadeIn().slideX(begin: 0.05);
                         },
                         childCount: subjects.length,
                       ),
@@ -429,46 +434,16 @@ class _OverallCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Overall Attendance',
-              style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                overall.overallPercentage.toStringAsFixed(1),
-                style: theme.textTheme.displayLarge
-                    ?.copyWith(fontSize: 52, color: statusColor),
-              ),
-              Text('%',
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(color: AppTheme.textSecondary)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          // Progress bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: overall.overallPercentage / 100,
-              backgroundColor: statusColor.withValues(alpha: 0.15),
-              valueColor: AlwaysStoppedAnimation(statusColor),
-              minHeight: 6,
-            ),
-          ),
-          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Required: ${threshold.toInt()}%',
-                  style: theme.textTheme.bodyMedium),
+              Text('Overall Attendance', style: theme.textTheme.titleMedium),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
@@ -483,6 +458,70 @@ class _OverallCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 24),
+          SizedBox(
+            height: 180,
+            child: Stack(
+              children: [
+                PieChart(
+                  PieChartData(
+                    startDegreeOffset: 270,
+                    sectionsSpace: 0,
+                    centerSpaceRadius: 65,
+                    sections: [
+                      PieChartSectionData(
+                        value: overall.overallPercentage,
+                        color: statusColor,
+                        radius: 16,
+                        showTitle: false,
+                        badgeWidget: Container(
+                          width: 16,
+                          height: 16,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            border: Border.all(color: statusColor, width: 4),
+                          ),
+                        ),
+                        badgePositionPercentageOffset: 1,
+                      ),
+                      PieChartSectionData(
+                        value: (100.0 - overall.overallPercentage).clamp(0.0, 100.0),
+                        color: statusColor.withValues(alpha: 0.1),
+                        radius: 16,
+                        showTitle: false,
+                      ),
+                    ],
+                  ),
+                ).animate().scale(duration: 800.ms, curve: Curves.easeOutBack),
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        overall.overallPercentage.toStringAsFixed(1),
+                        style: theme.textTheme.displayLarge?.copyWith(
+                          fontSize: 42,
+                          color: statusColor,
+                        ),
+                      ).animate().fadeIn(delay: 300.ms),
+                      Text('PERCENT',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                              letterSpacing: 2, color: AppTheme.textSecondary)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          Center(
+            child: Text('Required Minimum: ${threshold.toInt()}%',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: AppTheme.textSecondary,
+                  fontWeight: FontWeight.w500,
+                )),
           ),
         ],
       ),
@@ -536,7 +575,7 @@ class _SubjectCard extends StatelessWidget {
       statusText = '${analytics.overallToRecover} to recover';
     } else if (analytics.isOnThinIce) {
       statusColor = AppTheme.thinIceColor;
-      statusText = '⚠ On Thin Ice';
+      statusText = 'On Thin Ice';
     } else {
       statusColor = AppTheme.safeColor;
       statusText = '${analytics.overallSafeSkips} safe skips';
